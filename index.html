@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>性格色彩测试 | 分数柱状图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f7 100%);
+            font-family: 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 头部卡片 */
+        .hero {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.6rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #E44D2E, #F39C12, #2C7DA0, #27AE60);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 新增引导语样式 */
+        .guide-message {
+            background: #fef9e6;
+            border-left: 6px solid #f39c12;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            margin: 1rem 0 0.8rem 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #5a4a2a;
+            line-height: 1.5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .guide-message p {
+            margin-bottom: 0.3rem;
+        }
+
+        .guide-message strong {
+            color: #e67e22;
+        }
+
+        .sub {
+            color: #4a627a;
+            font-size: 0.9rem;
+            border-top: 1px solid #e9edf2;
+            padding-top: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        /* 进度统计条 */
+        .stats-bar {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 80px;
+            padding: 0.6rem 1.2rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f8;
+        }
+
+        .answered-count {
+            background: #2c7da0;
+            color: white;
+            padding: 0.25rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e50;
+        }
+
+        .reset-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* 问卷卡片区域 */
+        .questions-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.2rem 1rem 1.2rem;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+            border: 1px solid #eef2f8;
+        }
+
+        .question-card:hover {
+            border-color: #dce5ef;
+            box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .q-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #0f2b3d;
+            padding-right: 0.5rem;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .q-num {
+            background: #eef2ff;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #1e4a6b;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .q-text {
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        /* 选项垂直排列 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.6rem;
+            width: 100%;
+        }
+
+        .option-item {
+            width: 100%;
+            background: #fafcff;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-radio {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 1.2rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        input[type="radio"] {
+            accent-color: #3b82f6;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .opt-letter {
+            font-weight: 800;
+            color: #4f6f8f;
+            background: #eef3fc;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .opt-text {
+            line-height: 1.4;
+            color: #1e2f3f;
+            flex: 1;
+        }
+
+        /* 提交按钮 */
+        .submit-area {
+            text-align: center;
+            margin: 2rem 0 2rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(105deg, #2c5f8a, #1e3b4f);
+            border: none;
+            padding: 0.9rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.1s, box-shadow 0.2s;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 结果卡片 - 柱状图样式 */
+        .result-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            border-top: 6px solid #3b82f6;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #1e3a5f;
+        }
+
+        /* 柱状图容器 */
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin: 0.5rem 0;
+        }
+
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .color-label {
+            width: 70px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-label span:first-child {
+            font-size: 1.3rem;
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-bg {
+            flex: 1;
+            height: 32px;
+            background-color: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.5s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .score-value {
+            font-weight: 800;
+            font-size: 1.2rem;
+            min-width: 40px;
+            text-align: right;
+            color: #1e293b;
+        }
+
+        /* 各颜色填充色 */
+        .fill-red { background-color: #e44d2e; }
+        .fill-blue { background-color: #2c6e9e; }
+        .fill-yellow { background-color: #e6a017; }
+        .fill-green { background-color: #2b7a3e; }
+
+        .warning {
+            background: #fff6e5;
+            border-left: 4px solid #f59e0b;
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c86a3;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.8rem;
+            }
+            .option-radio {
+                padding: 0.6rem 1rem;
+            }
+            .chart-row {
+                flex-wrap: nowrap;
+            }
+            .color-label {
+                width: 60px;
+                font-size: 0.9rem;
+            }
+            .score-value {
+                font-size: 1rem;
+                min-width: 35px;
+            }
+            .guide-message {
+                font-size: 0.8rem;
+                padding: 0.8rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🎨 性格色彩测试</h1>
+        <!-- 引导提示文字 -->
+        <div class="guide-message">
+            <p>📌 <strong>填写说明：</strong>该问卷共30道单项选择题，大概需要5-10分钟完成，请您预留时间，填答中途尽量不受干扰。</p>
+            <p>💡 回答没有对错之分，请按第一印象和直观感受填答即可。</p>
+            <p>📸 填答结果会在提交后自动呈现，请在提交问卷后<strong>截图或保存各项分数</strong>，作为课堂讨论的依据。</p>
+        </div>
+        <div class="sub">30道情景选择题 | 提交后生成色彩分数柱状图</div>
+    </div>
+
+    <div class="stats-bar">
+        <span>📋 共30题，每题选一个最符合的选项</span>
+        <span class="answered-count" id="answeredCounter">0 / 30 已答</span>
+        <button class="reset-btn" id="resetBtn">🧹 清空全部</button>
+    </div>
+
+    <div id="questionsContainer" class="questions-area"></div>
+
+    <div class="submit-area">
+        <button class="submit-btn" id="submitBtn">✨ 查看我的色彩分数 ✨</button>
+    </div>
+
+    <div id="resultArea"></div>
+    <footer>依据真实情境作答 | 结果仅显示各色彩得分柱状图，请截图保存用于课堂讨论</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 完整题库 (基于文档整理，共30题，每题A/B/C/D选项文本)
+    // --------------------------------------------------------------
+    const QUESTIONS_DATA = [
+        { text: "关于人生观，我的内心其实是：", options: [
+            { value: "A", text: "希望能有各种各样的人生体验，所以想法极其多样化。" },
+            { value: "B", text: "在合理的基础上，谨慎确定目标，一旦确定会坚定不移地去做。" },
+            { value: "C", text: "更加在乎取得一切有可能的成就。" },
+            { value: "D", text: "毫不喜欢风险，喜欢享受稳定或现状。" }
+        ] },
+        { text: "如果爬山旅游，大多数状况下，在下山回来的路线我最可能：", options: [
+            { value: "A", text: "好玩有趣，所以宁愿新路线回巢。" },
+            { value: "B", text: "安全稳妥，所以宁愿原路线返回。" },
+            { value: "C", text: "挑战困难，所以宁愿新路线回巢。" },
+            { value: "D", text: "方便省心，所以宁愿原路线返回。" }
+        ] },
+        { text: "说话时，我更看重：", options: [
+            { value: "A", text: "感觉效果。有时可能会略显得夸张。" },
+            { value: "B", text: "描述精确。有时可能略过冗长。" },
+            { value: "C", text: "达成结果。有时可能过于直接让别人不高兴。" },
+            { value: "D", text: "人际感受。有时可能会不愿讲真话。" }
+        ] },
+        { text: "在大多数时候，我的内心更想要：", options: [
+            { value: "A", text: "刺激。经常冒出新点子，想做就做，喜欢与众不同。" },
+            { value: "B", text: "安全。头脑冷静，不易冲动。" },
+            { value: "C", text: "挑战。生命中竞赛随处可见，有强烈的“赢”的欲望。" },
+            { value: "D", text: "稳定。满足自己所拥有的，很少羡慕别人。" }
+        ] },
+        { text: "我认为自己在情感上的基本特点是：", options: [
+            { value: "A", text: "情绪多变，经常波动。" },
+            { value: "B", text: "外表自我抑制强，但内心感情起伏大，一旦挫伤难以平复。" },
+            { value: "C", text: "感情不拖泥带水，只是一旦不稳定，容易发怒。" },
+            { value: "D", text: "天性情绪四平八稳。" }
+        ] },
+        { text: "我认为自己除了工作外，在控制欲上面，我：", options: [
+            { value: "A", text: "没有控制欲，只有感染带动他人的欲望，但自控能力不算强。" },
+            { value: "B", text: "用规则来保持我对自己的控制和对他人的要求。" },
+            { value: "C", text: "内心是有控制欲和希望别人服从我的。" },
+            { value: "D", text: "没兴趣影响别人，也不愿别人来控制我。" }
+        ] },
+        { text: "当与情人交往时，我最希望对方：", options: [
+            { value: "A", text: "经常赞美我，让我享受开心、被关怀且又有一定自由。" },
+            { value: "B", text: "可随时默契到我内心所想，对我的需求极其敏感。" },
+            { value: "C", text: "得到对方的认可，我是正确的并且我对其是有价值的。" },
+            { value: "D", text: "尊重并且相处静谧的。" }
+        ] },
+        { text: "在人际交往时，我：", options: [
+            { value: "A", text: "本质上还是认为与人交往比长时间独处是有乐趣的。" },
+            { value: "B", text: "非常审慎缓慢地进入，常会被人认为容易有距离感。" },
+            { value: "C", text: "希望在人际关系中占据主导地位。" },
+            { value: "D", text: "顺其自然，不温不火，相对被动。" }
+        ] },
+        { text: "我做事情，经常：", options: [
+            { value: "A", text: "缺少长性，不喜欢长期做相同无变化的事情。" },
+            { value: "B", text: "缺少果断，期待最好的结果但总能先看到事情的不利面。" },
+            { value: "C", text: "缺少耐性，有时行事过于草率。" },
+            { value: "D", text: "缺少紧迫，行动迟缓，难下决心。" }
+        ] },
+        { text: "通常我完成任务的方式是：", options: [
+            { value: "A", text: "常赶在最后期限前完成，是临时抱佛脚的高手。" },
+            { value: "B", text: "自己有严格规定的程序，精确地做，不要麻烦别人。" },
+            { value: "C", text: "先做，快速做。" },
+            { value: "D", text: "使用传统的方法按部就班，需要时从他人处得到帮忙。" }
+        ] },
+        { text: "如果有人深深惹恼我时，我：", options: [
+            { value: "A", text: "内心感到受伤，认为没有原谅的可能，可最终很多时候还是会原谅对方。" },
+            { value: "B", text: "深深感到愤怒，如此之深怎可忘记？我会牢记，同时未来完全避开那个家伙。" },
+            { value: "C", text: "会火冒三丈，并且内心期望有机会狠狠地回应。" },
+            { value: "D", text: "避免摊牌，因为还不到那个地步或者自己再去找新朋友。" }
+        ] },
+        { text: "在人际关系中，我最在意的是：", options: [
+            { value: "A", text: "得到他人的赞美和欢迎。" },
+            { value: "B", text: "得到他人的理解和欣赏。" },
+            { value: "C", text: "得到他人的感激和尊敬。" },
+            { value: "D", text: "得到他人的尊重和接纳。" }
+        ] },
+        { text: "在工作上，我表现出来更多的是：", options: [
+            { value: "A", text: "充满热忱，有很多想法且很有灵性。" },
+            { value: "B", text: "心思细腻，完美精确，而且为人可靠。" },
+            { value: "C", text: "坚强而直截了当，而且有推动力。" },
+            { value: "D", text: "有耐心，适应性强而且善于协调。" }
+        ] },
+        { text: "我过往的老师最有可能对我的评价是：", options: [
+            { value: "A", text: "情绪起伏大，善于表达和抒发情感。" },
+            { value: "B", text: "严格保护自己的私密，有时会显得孤独或是不合群。" },
+            { value: "C", text: "动作敏捷又独立，并且喜欢自己做事情。" },
+            { value: "D", text: "看起来安稳轻松，反应度偏低，比较温和。" }
+        ] },
+        { text: "朋友对我的评价最有可能的是：", options: [
+            { value: "A", text: "喜欢对朋友述说，也有感染别人的力量。" },
+            { value: "B", text: "能够提出很多周全的问题，而且需要许多精细的解说。" },
+            { value: "C", text: "愿意直言想法，有时会直率而犀利地谈论不喜欢的人、事、物。" },
+            { value: "D", text: "通常与他人一起是倾听者。" }
+        ] },
+        { text: "在帮助他人的问题上，我内心的想法是：", options: [
+            { value: "A", text: "别人来找我，不太会拒绝，会尽力帮他。" },
+            { value: "B", text: "值得帮助的人应该帮助。" },
+            { value: "C", text: "很少承诺要帮，但我若承诺必兑现。" },
+            { value: "D", text: "虽无英雄打虎胆，常有自告奋勇心。" }
+        ] },
+        { text: "面对他人对自己的赞美，我内心：", options: [
+            { value: "A", text: "没有也无所谓，特别欣喜那也不至于。" },
+            { value: "B", text: "我不需无关痛痒的赞美，宁可对方欣赏我的能力。" },
+            { value: "C", text: "思考对方的真实性或立即回避众人的关注。" },
+            { value: "D", text: "赞美多多益善，总是令人愉悦的。" }
+        ] },
+        { text: "面对生活，我更像：", options: [
+            { value: "A", text: "随和派－外面的世界我无关，我觉得自己这样还不错。" },
+            { value: "B", text: "行动派－我不进步，别人就会进步，所以我必须不停地前进。" },
+            { value: "C", text: "分析派－在问题未发生之前，就该想好所有的可能。" },
+            { value: "D", text: "无忧派－每天的生活开心快乐最重要。" }
+        ] },
+        { text: "对于规则，我内心的态度是：", options: [
+            { value: "A", text: "不愿违反规则，但可能因为松散而无法达到规则的要求。" },
+            { value: "B", text: "打破规则，希望由自己来制定规则而不是遵守规则。" },
+            { value: "C", text: "严格遵守规则，并且竭尽全力做到规则内的最好。" },
+            { value: "D", text: "不喜被规则束缚，不按规则出牌会觉得新鲜有趣。" }
+        ] },
+        { text: "我认为自己在行为上的基本特点是：", options: [
+            { value: "A", text: "慢条斯理，办事按部就班，能与周围的人协调一致。" },
+            { value: "B", text: "目标明确，集中精力为实现目标而努力，善于抓住核心要点。" },
+            { value: "C", text: "慎重小心，为做好预防及善后，会不惜一切而尽心操劳。" },
+            { value: "D", text: "丰富跃动，不喜欢制度和约束，倾向于快速反应。" }
+        ] },
+        { text: "当我做错事时，我倾向于：", options: [
+            { value: "A", text: "害怕但表面不露声色。" },
+            { value: "B", text: "不承认而且辩驳，但内心其实已经明白。" },
+            { value: "C", text: "愧疚和痛苦，容易停留在自我压抑中。" },
+            { value: "D", text: "难为情，希望逃避别人的批评。" }
+        ] },
+        { text: "当结束一段刻骨铭心的感情时，我会：", options: [
+            { value: "A", text: "很难受，可日子总要过，时间会冲淡一切的。" },
+            { value: "B", text: "虽然觉得受伤，但一旦下定决心，就会努力把过去的影子摔掉。" },
+            { value: "C", text: "深陷在悲伤的情绪中，在相当长的时期里难以自拔，也不愿再接受新的人。" },
+            { value: "D", text: "痛不欲生，需要找朋友倾诉或者找到渠道发泄，寻求化解之道。" }
+        ] },
+        { text: "面对他人的倾诉，我回顾自己大多时候本能上倾向于：", options: [
+            { value: "A", text: "能够认同并理解对方当时的感受。" },
+            { value: "B", text: "快速做出一些定论或判断。" },
+            { value: "C", text: "给予一些分析或推理，帮助对方理顺思路。" },
+            { value: "D", text: "可能会随着他的情绪起伏而起伏，也会发表一些评论或意见。" }
+        ] },
+        { text: "我在以下哪个群体中交流较感满足？", options: [
+            { value: "A", text: "舒服轻松的氛围中，心平气和地最终达成一致结论。" },
+            { value: "B", text: "彼此展开充分激烈的辩论并有收获。" },
+            { value: "C", text: "有意义地详细讨论事情的好坏和影响。" },
+            { value: "D", text: "很开心并且随意无拘束地闲谈。" }
+        ] },
+        { text: "在内心的真实想法里，我觉得工作：", options: [
+            { value: "A", text: "不必有太大压力，可以让我做我熟悉的工作就很不错。" },
+            { value: "B", text: "应该以最快的速度完成，且争取去完成更多的任务。" },
+            { value: "C", text: "要么不做，要做就做到最好。" },
+            { value: "D", text: "如果能将好玩融合其中那就太棒了，不过如果不喜欢的工作实在没劲。" }
+        ] },
+        { text: "如果我是领导，我内心更希望在部属心目中，我是：", options: [
+            { value: "A", text: "可以亲近的和善于为他们着想的。" },
+            { value: "B", text: "有很强的能力和富有领导力的。" },
+            { value: "C", text: "公平公正且足以信赖的。" },
+            { value: "D", text: "被他们喜欢并且觉得富有感召力的。" }
+        ] },
+        { text: "我对认同的需求是：", options: [
+            { value: "A", text: "无论别人是否认同，生活都是要继续的。" },
+            { value: "B", text: "精英群体的认同最重要。" },
+            { value: "C", text: "只要我在乎的那些人认同我就足够了。" },
+            { value: "D", text: "所见之人无论贵贱都对我认同那有多好。" }
+        ] },
+        { text: "当我还是个孩子的时候，我：", options: [
+            { value: "A", text: "不太会积极尝试新事物，通常比较喜欢旧有的和熟悉的。" },
+            { value: "B", text: "是孩子王，大家经常听我的决定。" },
+            { value: "C", text: "害羞见生人，有意识地回避。" },
+            { value: "D", text: "调皮可爱，乐观而又热心。" }
+        ] },
+        { text: "如果我是父母，我也许是：", options: [
+            { value: "A", text: "容易说服或者宽容的。" },
+            { value: "B", text: "比较严厉、性急及说一不二的。" },
+            { value: "C", text: "坚持自己的想法和比较挑剔的。" },
+            { value: "D", text: "积极参与到子女中一起玩，被小朋友们热烈欢迎的。" }
+        ] },
+        { text: "以下有四组格言，哪组里整体上最符合我的感觉?", options: [
+            { value: "A", text: "最深刻的真理是最简单和最平凡的。要在人世间取得成功必须大智若愚。好脾气是一个人在社交中所能穿着的最佳服饰。知足是人生在世最大的幸福。" },
+            { value: "B", text: "走自己的路，让人家去说吧。虽然世界充满了苦难，但是苦难总是能战胜的。有所成就是人生唯一的真正的乐趣。对我而言解决一个问题和享受一个假期一样好。" },
+            { value: "C", text: "一个不注意小事情的人，永远不会成功大事业。理性是灵魂中最高贵的因素。切忌浮夸铺张。与其说得过分，不如说得不全。谨慎比大胆要有力量得多。" },
+            { value: "D", text: "幸福在于对生命的喜悦和激情。任何时候都要最真实地对待你自己，这比什么都重要。使生活变成幻想，再把幻想化为现实。幸福不在于拥有金钱，而在于获得成就时的喜悦以及产生创造力的激情。" }
+        ] }
+    ];
+
+    // 存储答案
+    let userAnswers = new Array(30).fill(null);
+
+    // 渲染题目
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+        QUESTIONS_DATA.forEach((q, idx) => {
+            const qNumber = idx + 1;
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'q-title';
+            titleDiv.innerHTML = `<span class="q-num">${qNumber}</span><span class="q-text">${q.text}</span>`;
+            card.appendChild(titleDiv);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            q.options.forEach(opt => {
+                const optItem = document.createElement('div');
+                optItem.className = 'option-item';
+                const radioId = `q${idx}_${opt.value}`;
+                const isChecked = (userAnswers[idx] === opt.value);
+                const radioHtml = `
+                    <label class="option-radio" for="${radioId}">
+                        <input type="radio" name="q${idx}" id="${radioId}" value="${opt.value}" ${isChecked ? 'checked' : ''}>
+                        <span class="opt-letter">${opt.value}</span>
+                        <span class="opt-text">${opt.text}</span>
+                    </label>
+                `;
+                optItem.innerHTML = radioHtml;
+                optionsDiv.appendChild(optItem);
+            });
+            card.appendChild(optionsDiv);
+            container.appendChild(card);
+        });
+        attachRadioEvents();
+        updateAnsweredCounter();
+    }
+
+    function attachRadioEvents() {
+        for (let i = 0; i < 30; i++) {
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            radios.forEach(radio => {
+                radio.removeEventListener('change', handleRadioChange);
+                radio.addEventListener('change', handleRadioChange);
+            });
+        }
+    }
+
+    function handleRadioChange(e) {
+        const nameAttr = e.target.name;
+        const qIndex = parseInt(nameAttr.substring(1));
+        if (!isNaN(qIndex)) {
+            userAnswers[qIndex] = e.target.value;
+            updateAnsweredCounter();
+        }
+    }
+
+    function updateAnsweredCounter() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        document.getElementById('answeredCounter').innerText = `${answered} / 30 已答`;
+    }
+
+    function resetAllAnswers() {
+        for (let i = 0; i < 30; i++) {
+            userAnswers[i] = null;
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            radios.forEach(radio => radio.checked = false);
+        }
+        updateAnsweredCounter();
+        document.getElementById('resultArea').innerHTML = '';
+    }
+
+    // 计分逻辑
+    function computeScores() {
+        let frontCount = { A: 0, B: 0, C: 0, D: 0 };
+        let backCount = { A: 0, B: 0, C: 0, D: 0 };
+        for (let i = 0; i < 15; i++) {
+            const ans = userAnswers[i];
+            if (ans && frontCount.hasOwnProperty(ans)) frontCount[ans]++;
+        }
+        for (let i = 15; i < 30; i++) {
+            const ans = userAnswers[i];
+            if (ans && backCount.hasOwnProperty(ans)) backCount[ans]++;
+        }
+        const red = frontCount.A + backCount.D;
+        const blue = frontCount.B + backCount.C;
+        const yellow = frontCount.C + backCount.B;
+        const green = frontCount.D + backCount.A;
+        return { red, blue, yellow, green };
+    }
+
+    // 绘制柱状图（纯分数展示）
+    function displayResults() {
+        const unanswered = userAnswers.some(a => a === null);
+        if (unanswered) {
+            const warningDiv = document.createElement('div');
+            warningDiv.className = 'warning';
+            warningDiv.innerHTML = '⚠️ 您还有题目未完成，请全部作答后再查看色彩分数。';
+            const resultDiv = document.getElementById('resultArea');
+            resultDiv.innerHTML = '';
+            resultDiv.appendChild(warningDiv);
+            return;
+        }
+
+        const scores = computeScores();
+        const maxPossible = 15; // 每个维度满分15
+
+        const colorData = [
+            { name: '红色', key: 'red', icon: '❤️', colorClass: 'fill-red', value: scores.red },
+            { name: '蓝色', key: 'blue', icon: '💙', colorClass: 'fill-blue', value: scores.blue },
+            { name: '黄色', key: 'yellow', icon: '💛', colorClass: 'fill-yellow', value: scores.yellow },
+            { name: '绿色', key: 'green', icon: '💚', colorClass: 'fill-green', value: scores.green }
+        ];
+
+        let barsHtml = '';
+        colorData.forEach(color => {
+            const percent = (color.value / maxPossible) * 100;
+            barsHtml += `
+                <div class="chart-row">
+                    <div class="color-label">
+                        <span>${color.icon}</span>
+                        <span>${color.name}</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar-bg">
+                            <div class="bar-fill ${color.colorClass}" style="width: ${percent}%;">
+                                ${percent > 12 ? Math.round(percent) + '%' : ''}
+                            </div>
+                        </div>
+                        <div class="score-value">${color.value}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        const resultHtml = `
+            <div class="result-card">
+                <div class="result-title">📊 你的色彩分数柱状图</div>
+                <div class="chart-container">
+                    ${barsHtml}
+                </div>
+                <div style="margin-top: 1.2rem; font-size: 0.75rem; text-align: center; color: #6b7280;">
+                    💡 请截图保存此分数，作为课堂讨论依据
+                </div>
+            </div>
+        `;
+        const resultDiv = document.getElementById('resultArea');
+        resultDiv.innerHTML = resultHtml;
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 初始化
+    function init() {
+        renderQuestions();
+        document.getElementById('submitBtn').addEventListener('click', displayResults);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            resetAllAnswers();
+            document.getElementById('resultArea').innerHTML = '';
+        });
+    }
+    init();
+</script>
+</body>
+</html>
